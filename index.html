@@ -1,0 +1,572 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Mi Agenda</title>
+<meta name="theme-color" content="#2f5d50">
+<style>
+:root{
+  --bg:#f4f2ee; --surface:#ffffff; --surface2:#ece9e3; --text:#1f2421; --muted:#6b716d;
+  --accent:#2f5d50; --accent-ink:#ffffff; --line:#dcd8d0;
+  --ok:#3a8a5c; --late:#c0472f; --pend:#d39a2a; --shadow:0 1px 3px rgba(0,0,0,.08);
+}
+@media (prefers-color-scheme: dark){
+  :root{--bg:#141716; --surface:#1d2120; --surface2:#262b29; --text:#e8ebe9; --muted:#9aa29e;
+    --accent:#6fb39c; --accent-ink:#0f1412; --line:#323836; --ok:#5fbf86; --late:#e06a50; --pend:#e2b04a; --shadow:none}
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--text);font:16px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+.wrap{max-width:720px;margin:0 auto;padding:0 16px 96px}
+header{position:sticky;top:0;z-index:5;background:var(--bg);padding:12px 16px 8px;max-width:720px;margin:0 auto;display:flex;align-items:center;gap:8px}
+header h1{font-size:1.3rem;margin:0;flex:1}
+.pill{font-size:.75rem;padding:2px 8px;border-radius:99px;background:var(--surface2);color:var(--muted)}
+.icon{border:0;background:var(--surface);border-radius:10px;width:40px;height:40px;box-shadow:var(--shadow);font-size:1.1rem}
+nav#tabs{display:flex;gap:6px;margin:4px 0 12px}
+nav#tabs button{flex:1;border:1px solid var(--line);background:var(--surface);border-radius:10px;padding:9px 4px;font-size:.92rem}
+nav#tabs button.on{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.badge{display:inline-block;min-width:20px;padding:0 6px;border-radius:99px;background:var(--late);color:#fff;font-size:.75rem;margin-left:4px}
+.calhead{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}
+.calhead button{border:0;background:var(--surface);border-radius:10px;width:40px;height:36px;font-size:1.3rem;box-shadow:var(--shadow)}
+.grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-bottom:14px}
+.dow{text-align:center;font-size:.75rem;color:var(--muted);padding:2px 0}
+.day{position:relative;aspect-ratio:1/1;border:1px solid transparent;background:var(--surface);border-radius:10px;font-size:.95rem;padding:0;box-shadow:var(--shadow)}
+.day.today{border-color:var(--accent);font-weight:700}
+.day.sel{background:var(--accent);color:var(--accent-ink)}
+.dot{position:absolute;left:50%;bottom:3px;transform:translateX(-50%);font-size:.62rem;line-height:1;min-width:15px;padding:2px 3px;border-radius:99px;color:#fff}
+.dot.ok{background:var(--ok)} .dot.late{background:var(--late)} .dot.pend{background:var(--pend)}
+h2.date{font-size:1rem;margin:16px 0 8px;color:var(--muted);font-weight:600;text-transform:capitalize}
+.card{display:flex;gap:10px;align-items:flex-start;background:var(--surface);border-radius:12px;padding:12px;margin-bottom:8px;box-shadow:var(--shadow);border-left:4px solid var(--pend)}
+.card.done{border-left-color:var(--ok);opacity:.7}
+.card.done .ttl{text-decoration:line-through}
+.card.late{border-left-color:var(--late)}
+.chk{flex:none;width:30px;height:30px;border-radius:8px;border:2px solid var(--line);background:transparent;font-weight:700;color:var(--ok)}
+.card.done .chk{border-color:var(--ok);background:var(--ok);color:#fff}
+.body{flex:1;min-width:0;cursor:pointer}
+.ttl{font-weight:600;overflow-wrap:anywhere}
+.meta{font-size:.82rem;color:var(--muted);margin-top:2px}
+.meta .late{color:var(--late);font-weight:600}
+.notes{font-size:.85rem;margin-top:4px;white-space:pre-wrap;overflow-wrap:anywhere}
+.mini{flex:none;border:1px solid var(--line);background:transparent;border-radius:8px;padding:5px 8px;font-size:.8rem}
+.empty{text-align:center;color:var(--muted);padding:28px 8px}
+.fab{position:fixed;right:max(16px,calc(50% - 344px));bottom:20px;width:58px;height:58px;border-radius:50%;border:0;background:var(--accent);color:var(--accent-ink);font-size:2rem;box-shadow:0 4px 12px rgba(0,0,0,.25)}
+.panel{background:var(--surface);border-radius:14px;padding:16px;box-shadow:var(--shadow);margin-top:8px}
+.panel h2{margin-top:0;font-size:1.15rem}
+label{display:block;font-size:.85rem;color:var(--muted);margin:10px 0 4px}
+input,select,textarea{width:100%;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--bg)}
+textarea{min-height:64px;resize:vertical}
+.row{display:flex;gap:8px}.row>*{flex:1;min-width:0}
+.btn{border:0;border-radius:10px;padding:11px 14px;background:var(--accent);color:var(--accent-ink);font-weight:600}
+.btn.sec{background:var(--surface2);color:var(--text)}
+.btn.danger{background:transparent;color:var(--late);border:1px solid var(--late)}
+.actions{display:flex;gap:8px;margin-top:16px;flex-wrap:wrap}
+.actions .grow{flex:1}
+.quick{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.quick button{border:1px solid var(--line);background:var(--surface2);border-radius:99px;padding:6px 12px;font-size:.85rem}
+dialog{border:0;border-radius:16px;padding:0;width:min(520px,calc(100% - 24px));background:var(--surface);color:var(--text);max-height:calc(100% - 24px)}
+dialog::backdrop{background:rgba(0,0,0,.45)}
+dialog form{padding:18px}
+dialog h3{margin:0 0 4px}
+.hint{font-size:.82rem;color:var(--muted)}
+details{margin-top:12px}
+details summary{cursor:pointer;color:var(--accent);font-weight:600}
+details ol{padding-left:20px;font-size:.88rem}
+code{background:var(--surface2);padding:1px 5px;border-radius:5px;font-size:.85em;overflow-wrap:anywhere}
+#toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:var(--text);color:var(--bg);padding:10px 14px;border-radius:10px;font-size:.9rem;max-width:calc(100% - 32px);display:none;z-index:20}
+#toast.err{background:var(--late);color:#fff}
+#busy{height:3px;background:var(--accent);position:fixed;top:0;left:0;width:0;z-index:30;transition:width .3s}
+#busy.on{width:80%}
+.hidden{display:none!important}
+</style>
+</head>
+<body>
+<div id="busy"></div>
+<header>
+  <h1>Agenda</h1>
+  <span class="pill" id="mode"></span>
+  <button class="icon" id="btnReload" title="Recargar">⟳</button>
+  <button class="icon" id="btnCfg" title="Configuración">⚙</button>
+</header>
+
+<div class="wrap">
+  <!-- Configuración inicial -->
+  <section id="setup" class="panel hidden">
+    <h2>Configurar</h2>
+    <label>¿Dónde guardar los datos?</label>
+    <select id="cfgMode">
+      <option value="github">Repositorio privado de GitHub</option>
+      <option value="demo">Solo en este navegador (prueba)</option>
+    </select>
+    <div id="cfgGh">
+      <label>Repositorio de datos (usuario/repositorio)</label>
+      <input id="cfgRepo" placeholder="miusuario/agenda-datos" autocomplete="off" autocapitalize="off">
+      <label>Archivo</label>
+      <input id="cfgPath" placeholder="agenda.json" autocomplete="off" autocapitalize="off">
+      <label>Token de acceso (fine-grained)</label>
+      <input id="cfgToken" type="password" placeholder="github_pat_..." autocomplete="off">
+      <p class="hint">El token queda guardado solo en este dispositivo. Si el archivo no existe, se crea solo.</p>
+      <details>
+        <summary>¿Cómo creo el token?</summary>
+        <ol>
+          <li>En GitHub: tu foto → <b>Settings</b> → <b>Developer settings</b> → <b>Personal access tokens</b> → <b>Fine-grained tokens</b> → <b>Generate new token</b>.</li>
+          <li>Ponele un nombre y una fecha de vencimiento.</li>
+          <li>En <b>Repository access</b> elegí <b>Only select repositories</b> y marcá solo el repositorio privado de datos.</li>
+          <li>En <b>Permissions → Repository permissions</b> poné <b>Contents</b> en <b>Read and write</b>.</li>
+          <li>Generalo, copialo y pegalo arriba (GitHub lo muestra una sola vez).</li>
+        </ol>
+      </details>
+    </div>
+    <div class="actions">
+      <button class="btn grow" id="cfgSave">Guardar y continuar</button>
+      <button class="btn sec hidden" id="cfgLogout">Olvidar token en este dispositivo</button>
+    </div>
+  </section>
+
+  <!-- Principal -->
+  <section id="main" class="hidden">
+    <nav id="tabs">
+      <button data-tab="cal">Calendario</button>
+      <button data-tab="pend">Pendientes <span id="badge" class="badge hidden"></span></button>
+      <button data-tab="prox">Próximos</button>
+    </nav>
+    <div id="view"></div>
+  </section>
+</div>
+
+<button class="fab hidden" id="fab" title="Nuevo evento">+</button>
+<div id="toast"></div>
+
+<!-- Diálogo: nuevo / editar -->
+<dialog id="dlgEvent">
+  <form method="dialog" id="fEvent">
+    <h3 id="evTitle">Nuevo evento</h3>
+    <label>Título</label>
+    <input id="evTitulo" required maxlength="200">
+    <div class="row">
+      <div><label>Fecha</label><input type="date" id="evFecha" required></div>
+      <div><label>Hora (opcional)</label><input type="time" id="evHora"></div>
+    </div>
+    <label>Notas</label>
+    <textarea id="evNotas"></textarea>
+
+    <div id="evNewOnly">
+      <label>Repetición</label>
+      <select id="evFreq">
+        <option value="none">Una sola vez</option>
+        <option value="daily">Diaria</option>
+        <option value="weekly">Semanal</option>
+        <option value="monthly">Mensual</option>
+        <option value="yearly">Anual</option>
+      </select>
+      <div id="evRepBox" class="hidden">
+        <div class="row">
+          <div><label>Cada</label><input type="number" id="evEvery" min="1" value="1"></div>
+          <div><label>Termina</label>
+            <select id="evEnd"><option value="count">Después de N veces</option><option value="until">En una fecha</option></select>
+          </div>
+        </div>
+        <div id="evCountBox"><label>Cantidad de veces</label><input type="number" id="evCount" min="1" max="500" value="12"></div>
+        <div id="evUntilBox" class="hidden"><label>Hasta</label><input type="date" id="evUntil"></div>
+      </div>
+    </div>
+
+    <div id="evEditOnly">
+      <label>Estado</label>
+      <select id="evEstado"><option>Pendiente</option><option>Cumplido</option></select>
+      <div id="evScopeBox"><label>Aplicar cambios a</label>
+        <select id="evScope"><option value="one">Solo este</option><option value="next">Este y los siguientes de la serie</option></select>
+      </div>
+    </div>
+
+    <div class="actions">
+      <button type="button" class="btn danger hidden" id="evDelete">Borrar</button>
+      <span class="grow"></span>
+      <button type="button" class="btn sec" value="cancel" data-close>Cancelar</button>
+      <button type="submit" class="btn" id="evSave">Guardar</button>
+    </div>
+  </form>
+</dialog>
+
+<!-- Diálogo: reprogramar -->
+<dialog id="dlgMove">
+  <form method="dialog" id="fMove">
+    <h3>Reprogramar</h3>
+    <p class="hint" id="mvName"></p>
+    <label>Nueva fecha</label>
+    <input type="date" id="mvFecha" required>
+    <div class="quick">
+      <button type="button" data-q="today">Hoy</button>
+      <button type="button" data-q="1">Mañana</button>
+      <button type="button" data-q="7">+1 semana</button>
+      <button type="button" data-q="m1">+1 mes</button>
+    </div>
+    <label>Hora (opcional)</label>
+    <input type="time" id="mvHora">
+    <div id="mvScopeBox"><label>Aplicar a</label>
+      <select id="mvScope"><option value="one">Solo este</option><option value="next">Este y los siguientes de la serie (se corren igual)</option></select>
+    </div>
+    <div class="actions"><span class="grow"></span>
+      <button type="button" class="btn sec" data-close>Cancelar</button>
+      <button type="submit" class="btn">Reprogramar</button>
+    </div>
+  </form>
+</dialog>
+
+<script>
+/* ================= CONFIGURACIÓN OPCIONAL =================
+   Si completás estos dos valores, la página arranca ya configurada en
+   cualquier dispositivo (no son secretos: sin tu login no dan acceso). */
+const DEFAULT_CFG = { repo: '', path: 'agenda.json' };
+
+const MESES = ['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
+const FREQ = {daily:'Diaria',weekly:'Semanal',monthly:'Mensual',yearly:'Anual'};
+
+const $ = s => document.querySelector(s);
+const store = {
+  get(k){ try{ return JSON.parse(localStorage.getItem(k)); }catch{ return null; } },
+  set(k,v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch{} },
+  del(k){ try{ localStorage.removeItem(k); }catch{} },
+  sget(k){ try{ return JSON.parse(sessionStorage.getItem(k)); }catch{ return null; } },
+  sset(k,v){ try{ sessionStorage.setItem(k, JSON.stringify(v)); }catch{} },
+  sdel(k){ try{ sessionStorage.removeItem(k); }catch{} }
+};
+
+/* ---------- fechas ---------- */
+const pad = n => String(n).padStart(2,'0');
+const fmt = d => `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const parse = s => { const [y,m,d] = s.split('-').map(Number); return new Date(y, m-1, d); };
+const todayStr = () => fmt(new Date());
+const addDays = (s,n) => { const d = parse(s); d.setDate(d.getDate()+n); return fmt(d); };
+const addMonths = (s,n) => {
+  const [y,m,d] = s.split('-').map(Number);
+  const t = new Date(y, m-1+n, 1);
+  const last = new Date(t.getFullYear(), t.getMonth()+1, 0).getDate();
+  t.setDate(Math.min(d,last)); return fmt(t);
+};
+const diffDays = (a,b) => Math.round((parse(b)-parse(a))/864e5);
+const longDate = s => parse(s).toLocaleDateString('es-AR',{weekday:'long',day:'numeric',month:'long'});
+const shortDate = s => parse(s).toLocaleDateString('es-AR',{day:'numeric',month:'short'});
+function normDate(v){
+  v = String(v||'').trim();
+  let m = v.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/); if(m) return `${m[1]}-${pad(+m[2])}-${pad(+m[3])}`;
+  m = v.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/); if(m) return `${m[3]}-${pad(+m[2])}-${pad(+m[1])}`;
+  return '';
+}
+let ctr = 0;
+const uid = () => Date.now().toString(36) + (ctr++).toString(36) + Math.random().toString(36).slice(2,6);
+const esc = s => String(s??'').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+/* ---------- limpieza de eventos ---------- */
+function clean(e){
+  return { id:String(e.id||uid()), serie:e.serie||'', titulo:String(e.titulo||''), fecha:normDate(e.fecha), hora:e.hora||'',
+           estado:(e.estado==='Cumplido'?'Cumplido':'Pendiente'), rep:e.rep||'', notas:e.notas||'', fechaOrig:normDate(e.fechaOrig) };
+}
+const b64enc = s => { const b = new TextEncoder().encode(s); let r = ''; for (let i = 0; i < b.length; i += 0x8000) r += String.fromCharCode(...b.subarray(i, i+0x8000)); return btoa(r); };
+const b64dec = s => new TextDecoder().decode(Uint8Array.from(atob(s.replace(/\s/g,'')), c => c.charCodeAt(0)));
+
+/* ================= Backend: archivo JSON en GitHub ================= */
+let ghSha = null;
+const G = {
+  url(){ return `https://api.github.com/repos/${cfg.repo}/contents/${cfg.path.split('/').map(encodeURIComponent).join('/')}`; },
+  async req(opt={}){
+    const res = await fetch(this.url() + (opt.method ? '' : '?t=' + Date.now()), {...opt, cache:'no-store', headers:{
+      'Authorization':'Bearer ' + cfg.token, 'Accept':'application/vnd.github+json', 'X-GitHub-Api-Version':'2022-11-28'}});
+    if (res.ok || (res.status === 404 && !opt.method)) return res;
+    if (res.status === 409 || res.status === 422) { const e = new Error('conflict'); e.conflict = true; throw e; }
+    let msg = res.status + ''; try{ msg = (await res.json()).message || msg; }catch{}
+    if (res.status === 401) msg = 'El token no es válido o venció. Cargá uno nuevo en ⚙.';
+    if (res.status === 403) msg = 'El token no tiene permiso de escritura (Contents: Read and write) sobre ' + cfg.repo + '.';
+    if (res.status === 404) msg = 'No encuentro el repositorio ' + cfg.repo + ' (¿el token tiene acceso a él?).';
+    throw new Error('GitHub: ' + msg);
+  },
+  async read(){
+    const res = await this.req();
+    if (res.status === 404){
+      const r = await fetch(`https://api.github.com/repos/${cfg.repo}`, {headers:{'Authorization':'Bearer ' + cfg.token}});
+      if (!r.ok) throw new Error(r.status === 401 ? 'GitHub: el token no es válido o venció. Cargá uno nuevo en ⚙.' : 'GitHub: no encuentro el repositorio ' + cfg.repo + ' o el token no tiene acceso.');
+      ghSha = null; return [];
+    }
+    const j = await res.json(); ghSha = j.sha;
+    const txt = j.content ? b64dec(j.content) : '';
+    let data; try{ data = txt.trim() ? JSON.parse(txt) : []; }catch{ throw new Error('El archivo ' + cfg.path + ' no es JSON válido.'); }
+    const list = Array.isArray(data) ? data : (data.eventos || []);
+    return list.map(clean).filter(e => e.fecha);
+  },
+  async write(list, msg){
+    const body = {message: msg, content: b64enc(JSON.stringify({version:1, eventos:list}, null, 1))};
+    if (ghSha) body.sha = ghSha;
+    const res = await this.req({method:'PUT', body:JSON.stringify(body)});
+    ghSha = (await res.json()).content?.sha || null;
+  },
+  /* lee lo último, aplica el cambio y guarda; si otro dispositivo guardó en el medio, reintenta */
+  async change(fn, msg){
+    for (let i = 0; i < 3; i++){
+      const list = await this.read();
+      try{ await this.write(fn(list), msg); return; }
+      catch(e){ if (!e.conflict || i === 2) throw e.conflict ? new Error('Otro dispositivo estaba guardando. Probá de nuevo.') : e; }
+    }
+  },
+  async init(){}, load(){ return this.read(); },
+  add(l){ return this.change(a => a.concat(l.map(clean)), `Agregar: ${l[0].titulo}${l.length > 1 ? ' (x' + l.length + ')' : ''}`); },
+  update(l){ return this.change(a => { const m = new Map(l.map(e => [e.id, clean(e)])); return a.map(x => m.get(x.id) || x); }, `Editar: ${l[0].titulo}`); },
+  remove(l){ return this.change(a => { const ids = new Set(l.map(e => e.id)); return a.filter(x => !ids.has(x.id)); }, `Borrar: ${l[0].titulo}`); }
+};
+
+/* ================= Backend: prueba local ================= */
+let memDemo = null;
+const D = {
+  all(){ return memDemo ?? store.get('agDemo') ?? []; },
+  save(a){ memDemo = a; store.set('agDemo', a); },
+  async init(){}, async load(){ return this.all().map(e => ({...e})); },
+  async add(l){ this.save(this.all().concat(l)); },
+  async update(l){ const a = this.all(); l.forEach(e => { const i = a.findIndex(x => x.id === e.id); if (i >= 0) a[i] = {...e}; }); this.save(a); },
+  async remove(l){ const ids = new Set(l.map(e => e.id)); this.save(this.all().filter(x => !ids.has(x.id))); }
+};
+
+/* ================= Estado y UI ================= */
+let cfg = store.get('agCfg');
+let B = null, events = [], tab = 'cal', selected = todayStr();
+let viewMonth = [new Date().getFullYear(), new Date().getMonth()];
+let cur = null;
+
+function show(id){ ['setup','main'].forEach(s => $('#'+s).classList.toggle('hidden', s !== id)); $('#fab').classList.toggle('hidden', id !== 'main'); }
+let toastT;
+function toast(msg, err){ const t = $('#toast'); t.textContent = msg; t.className = err ? 'err' : ''; t.style.display = 'block'; clearTimeout(toastT); toastT = setTimeout(() => t.style.display = 'none', err ? 7000 : 2500); }
+
+async function run(fn, okMsg){
+  $('#busy').classList.add('on');
+  try{
+    if (fn) await fn();
+    events = await B.load();
+    render();
+    if (okMsg) toast(okMsg);
+    return true;
+  }catch(e){ console.error(e); toast(e.message || String(e), true); return false; }
+  finally{ $('#busy').classList.remove('on'); }
+}
+
+const cmp = (a,b) => a.fecha.localeCompare(b.fecha) || (a.hora||'99').localeCompare(b.hora||'99') || a.titulo.localeCompare(b.titulo);
+
+function cardHTML(e){
+  const t = todayStr(), done = e.estado === 'Cumplido', late = !done && e.fecha < t;
+  const meta = [];
+  if (e.hora) meta.push(esc(e.hora));
+  if (e.rep) meta.push('↻ ' + esc(e.rep));
+  if (late) meta.push('<span class="late">Vencido</span>');
+  if (e.fechaOrig && e.fechaOrig !== e.fecha) meta.push('reprogramado (era ' + shortDate(e.fechaOrig) + ')');
+  return `<div class="card ${done?'done':''} ${late?'late':''}" data-id="${esc(e.id)}">
+    <button class="chk" data-act="toggle" aria-label="${done?'Marcar pendiente':'Marcar cumplido'}">${done?'✓':''}</button>
+    <div class="body" data-act="edit"><div class="ttl">${esc(e.titulo)}</div>
+      ${meta.length ? `<div class="meta">${meta.join(' · ')}</div>` : ''}
+      ${e.notas ? `<div class="notes">${esc(e.notas)}</div>` : ''}</div>
+    ${done ? '' : '<button class="mini" data-act="move">Reprogramar</button>'}</div>`;
+}
+function groupHTML(list){
+  let h = '', last = '';
+  list.forEach(e => { if (e.fecha !== last){ last = e.fecha; h += `<h2 class="date">${e.fecha === todayStr() ? 'Hoy · ' : ''}${longDate(e.fecha)}</h2>`; } h += cardHTML(e); });
+  return h;
+}
+const empty = m => `<div class="empty">${m}</div>`;
+
+function calHTML(){
+  const [y,m] = viewMonth, t = todayStr();
+  const start = (new Date(y,m,1).getDay()+6)%7, days = new Date(y,m+1,0).getDate();
+  const by = {}; events.forEach(e => (by[e.fecha] ??= []).push(e));
+  let h = `<div class="calhead"><button data-act="prev" aria-label="Mes anterior">‹</button><strong>${MESES[m]} ${y}</strong><button data-act="next" aria-label="Mes siguiente">›</button></div><div class="grid">`
+        + ['L','M','M','J','V','S','D'].map(d => `<div class="dow">${d}</div>`).join('');
+  for (let i = 0; i < start; i++) h += '<div></div>';
+  for (let d = 1; d <= days; d++){
+    const s = `${y}-${pad(m+1)}-${pad(d)}`, l = by[s] || [], pend = l.filter(e => e.estado !== 'Cumplido').length;
+    let cls = 'day' + (s === t ? ' today' : '') + (s === selected ? ' sel' : ''), dot = '';
+    if (l.length){ const st = pend === 0 ? 'ok' : (s < t ? 'late' : 'pend'); dot = `<span class="dot ${st}">${pend || '✓'}</span>`; }
+    h += `<button class="${cls}" data-day="${s}">${d}${dot}</button>`;
+  }
+  return h + '</div>';
+}
+
+function render(){
+  document.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.tab === tab));
+  const t = todayStr(), v = $('#view');
+  const overdue = events.filter(e => e.estado !== 'Cumplido' && e.fecha <= t);
+  const bd = $('#badge'); bd.textContent = overdue.length; bd.classList.toggle('hidden', !overdue.length);
+  if (tab === 'cal'){
+    const l = events.filter(e => e.fecha === selected).sort(cmp);
+    v.innerHTML = calHTML() + `<h2 class="date">${selected === t ? 'Hoy · ' : ''}${longDate(selected)}</h2>`
+      + (l.length ? l.map(cardHTML).join('') : empty('Sin eventos este día. Tocá + para agregar.'));
+  } else if (tab === 'pend'){
+    v.innerHTML = overdue.length ? groupHTML(overdue.sort(cmp)) : empty('No hay nada pendiente hasta hoy. 🎉');
+  } else {
+    const h = addDays(t, 60), l = events.filter(e => e.fecha >= t && e.fecha <= h).sort(cmp);
+    v.innerHTML = l.length ? groupHTML(l) : empty('Nada en los próximos 60 días.');
+  }
+}
+
+/* ---------- interacciones ---------- */
+$('#tabs').addEventListener('click', e => { const b = e.target.closest('button'); if (b){ tab = b.dataset.tab; render(); } });
+$('#view').addEventListener('click', e => {
+  const day = e.target.closest('[data-day]');
+  if (day){ selected = day.dataset.day; render(); return; }
+  const a = e.target.closest('[data-act]'); if (!a) return;
+  const act = a.dataset.act;
+  if (act === 'prev' || act === 'next'){
+    const d = new Date(viewMonth[0], viewMonth[1] + (act === 'next' ? 1 : -1), 1);
+    viewMonth = [d.getFullYear(), d.getMonth()]; render(); return;
+  }
+  const ev = events.find(x => x.id === a.closest('.card')?.dataset.id); if (!ev) return;
+  if (act === 'toggle'){
+    const estado = ev.estado === 'Cumplido' ? 'Pendiente' : 'Cumplido';
+    run(() => B.update([{...ev, estado}]), estado === 'Cumplido' ? 'Marcado como cumplido' : 'Vuelve a pendiente');
+  }
+  if (act === 'edit') openEdit(ev);
+  if (act === 'move') openMove(ev);
+});
+document.querySelectorAll('[data-close]').forEach(b => b.addEventListener('click', () => b.closest('dialog').close()));
+
+/* nuevo / editar */
+function syncRep(){
+  const f = $('#evFreq').value;
+  $('#evRepBox').classList.toggle('hidden', f === 'none');
+  const until = $('#evEnd').value === 'until';
+  $('#evCountBox').classList.toggle('hidden', until); $('#evUntilBox').classList.toggle('hidden', !until);
+}
+$('#evFreq').addEventListener('change', syncRep); $('#evEnd').addEventListener('change', syncRep);
+
+$('#fab').addEventListener('click', () => {
+  cur = null; $('#fEvent').reset();
+  $('#evTitle').textContent = 'Nuevo evento';
+  $('#evFecha').value = selected; $('#evCount').value = 12; $('#evEvery').value = 1;
+  $('#evNewOnly').classList.remove('hidden'); $('#evEditOnly').classList.add('hidden'); $('#evDelete').classList.add('hidden');
+  syncRep(); $('#dlgEvent').showModal(); $('#evTitulo').focus();
+});
+function openEdit(ev){
+  cur = ev;
+  $('#evTitle').textContent = 'Editar evento';
+  $('#evTitulo').value = ev.titulo; $('#evFecha').value = ev.fecha; $('#evHora').value = ev.hora; $('#evNotas').value = ev.notas;
+  $('#evEstado').value = ev.estado; $('#evScope').value = 'one';
+  $('#evScopeBox').classList.toggle('hidden', !ev.serie);
+  $('#evNewOnly').classList.add('hidden'); $('#evEditOnly').classList.remove('hidden'); $('#evDelete').classList.remove('hidden');
+  $('#dlgEvent').showModal();
+}
+function step(s, freq, k){
+  if (freq === 'daily') return addDays(s, k);
+  if (freq === 'weekly') return addDays(s, 7*k);
+  if (freq === 'monthly') return addMonths(s, k);
+  return addMonths(s, 12*k);
+}
+function genDates(start, freq, every, endType, count, until){
+  const out = [];
+  for (let i = 0; i < 500; i++){
+    const d = step(start, freq, i*every);
+    if (endType === 'count' && out.length >= count) break;
+    if (endType === 'until' && d > until) break;
+    out.push(d);
+  }
+  return out;
+}
+const seriesFrom = ev => events.filter(x => x.serie === ev.serie && x.fecha >= ev.fecha);
+
+$('#fEvent').addEventListener('submit', async e => {
+  e.preventDefault();
+  const titulo = $('#evTitulo').value.trim(), fecha = $('#evFecha').value, hora = $('#evHora').value, notas = $('#evNotas').value.trim();
+  if (!titulo || !fecha) return;
+  let ok;
+  if (!cur){
+    const freq = $('#evFreq').value, base = {titulo, fecha, hora, notas, estado:'Pendiente'};
+    let list;
+    if (freq === 'none') list = [{...base, id:uid()}];
+    else {
+      const every = Math.max(1, +$('#evEvery').value || 1), endType = $('#evEnd').value;
+      const count = Math.min(500, Math.max(1, +$('#evCount').value || 1)), until = $('#evUntil').value;
+      if (endType === 'until' && (!until || until < fecha)){ toast('Elegí una fecha "hasta" posterior al inicio.', true); return; }
+      const dates = genDates(fecha, freq, every, endType, count, until), serie = uid(), n = dates.length;
+      list = dates.map((d,i) => ({...base, id:uid(), serie, fecha:d, rep:`${FREQ[freq]}${every > 1 ? ' c/' + every : ''} ${i+1}/${n}`}));
+    }
+    ok = await run(() => B.add(list), list.length > 1 ? `Se cargaron ${list.length} eventos` : 'Evento cargado');
+  } else {
+    const delta = diffDays(cur.fecha, fecha);
+    const targets = ($('#evScope').value === 'next' && cur.serie) ? seriesFrom(cur) : [cur];
+    const upd = targets.map(x => ({...x, titulo, hora, notas,
+      fecha: delta ? addDays(x.fecha, delta) : x.fecha,
+      fechaOrig: delta ? (x.fechaOrig || x.fecha) : x.fechaOrig,
+      estado: x.id === cur.id ? $('#evEstado').value : x.estado}));
+    ok = await run(() => B.update(upd), 'Cambios guardados');
+  }
+  if (ok){ $('#dlgEvent').close(); if (!cur) { selected = fecha; viewMonth = [parse(fecha).getFullYear(), parse(fecha).getMonth()]; render(); } }
+});
+$('#evDelete').addEventListener('click', async () => {
+  if (!cur) return;
+  const many = $('#evScope').value === 'next' && cur.serie;
+  const targets = many ? seriesFrom(cur) : [cur];
+  if (!confirm(many ? `¿Borrar este y los siguientes (${targets.length} eventos)?` : `¿Borrar "${cur.titulo}"?`)) return;
+  if (await run(() => B.remove(targets), 'Borrado')) $('#dlgEvent').close();
+});
+
+/* reprogramar */
+function openMove(ev){
+  cur = ev;
+  $('#mvName').textContent = ev.titulo + ' — hoy está el ' + longDate(ev.fecha);
+  $('#mvFecha').value = ev.fecha < todayStr() ? todayStr() : addDays(ev.fecha, 1);
+  $('#mvHora').value = ev.hora; $('#mvScope').value = 'one';
+  $('#mvScopeBox').classList.toggle('hidden', !ev.serie);
+  $('#dlgMove').showModal();
+}
+document.querySelectorAll('[data-q]').forEach(b => b.addEventListener('click', () => {
+  const q = b.dataset.q, t = todayStr();
+  $('#mvFecha').value = q === 'today' ? t : q === 'm1' ? addMonths(cur.fecha, 1) : addDays(cur.fecha < t ? t : cur.fecha, +q);
+}));
+$('#fMove').addEventListener('submit', async e => {
+  e.preventDefault();
+  const fecha = $('#mvFecha').value, hora = $('#mvHora').value; if (!fecha) return;
+  const delta = diffDays(cur.fecha, fecha);
+  const targets = ($('#mvScope').value === 'next' && cur.serie) ? seriesFrom(cur) : [cur];
+  const upd = targets.map(x => ({...x,
+    fecha: addDays(x.fecha, delta),
+    hora: x.id === cur.id ? hora : x.hora,
+    fechaOrig: delta ? (x.fechaOrig || x.fecha) : x.fechaOrig}));
+  if (await run(() => B.update(upd), 'Reprogramado para el ' + longDate(fecha))) $('#dlgMove').close();
+});
+
+/* ---------- configuración / arranque ---------- */
+function syncCfgMode(){ $('#cfgGh').classList.toggle('hidden', $('#cfgMode').value !== 'github'); }
+$('#cfgMode').addEventListener('change', syncCfgMode);
+function showSetup(){
+  $('#cfgMode').value = cfg?.mode || 'github';
+  $('#cfgRepo').value = cfg?.repo || DEFAULT_CFG.repo;
+  $('#cfgPath').value = cfg?.path || DEFAULT_CFG.path;
+  $('#cfgToken').value = '';
+  $('#cfgToken').placeholder = cfg?.token ? 'Guardado (dejalo vacío para no cambiarlo)' : 'github_pat_...';
+  $('#cfgLogout').classList.toggle('hidden', !cfg?.token);
+  syncCfgMode(); show('setup');
+}
+$('#btnCfg').addEventListener('click', () => $('#setup').classList.contains('hidden') || !cfg ? showSetup() : start());
+$('#cfgSave').addEventListener('click', () => {
+  const mode = $('#cfgMode').value;
+  if (mode === 'github'){
+    const repo = $('#cfgRepo').value.trim().replace(/^https?:\/\/github\.com\//,'').replace(/\.git$|\/$/g,'');
+    const path = ($('#cfgPath').value.trim() || 'agenda.json').replace(/^\/+/,'');
+    const token = $('#cfgToken').value.trim() || cfg?.token || '';
+    if (!/^[\w.-]+\/[\w.-]+$/.test(repo)){ toast('Escribí el repositorio como usuario/repositorio.', true); return; }
+    if (!token){ toast('Pegá el token de acceso.', true); return; }
+    cfg = {mode, repo, path, token};
+  } else cfg = {mode:'demo'};
+  ghSha = null; store.set('agCfg', cfg); start();
+});
+$('#cfgLogout').addEventListener('click', () => {
+  if (cfg){ delete cfg.token; store.set('agCfg', cfg); }
+  toast('Token borrado de este dispositivo'); showSetup();
+});
+$('#btnReload').addEventListener('click', () => { if (B){ show('main'); run(); } });
+
+async function start(){
+  if (!cfg || (cfg.mode === 'github' && !cfg.token)){ showSetup(); return; }
+  B = cfg.mode === 'demo' ? D : G;
+  $('#mode').textContent = cfg.mode === 'demo' ? 'Prueba local' : 'GitHub';
+  show('main');
+  await run();
+}
+start();
+</script>
+</body>
+</html>
