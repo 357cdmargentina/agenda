@@ -452,17 +452,19 @@ textarea.inp{height:auto;min-height:74px;padding:11px 12px;resize:vertical}
 .fc.hero b{font-size:1.75rem;color:#fff}
 .fc.hero.neg{background:linear-gradient(140deg,#be123c,#e5484d 60%,#f97316)}
 @media (max-width:640px){.fc.hero{grid-row:auto;grid-column:1/-1}}
-.chart{margin-top:12px;padding:12px 10px 6px}
+.chart{margin-top:22px;padding:10px 10px 4px}
+@media (min-width:1101px){.chart>svg{max-height:190px}}
 .chart>svg{width:100%;height:auto;display:block;overflow:visible}
 .chart-h svg{width:17px;height:17px}
 .chart-h .sp{flex:1}
-.chart-h .mn{font-weight:600}.chart-h .mn.neg b{color:var(--late)}
+.chart-h .cmin{font-weight:600}.chart-h .cmin.neg b{color:var(--late)}
 .chart .ax{font:600 10px var(--mono);fill:var(--faint)}
 .chart .lbl{font:700 11px var(--font);fill:var(--text)}
 .chart .hit:hover{fill:var(--accent-soft)}
 .chart-h{display:flex;align-items:center;gap:10px;padding:0 6px 6px;font-size:.8rem;color:var(--muted);flex-wrap:wrap}
-.chart-h .mn{white-space:nowrap}
-@media (max-width:640px){.chart-h .sp{display:none}.chart-h .mn{flex-basis:100%;white-space:normal}}
+.chart-h .cmin{flex:none;text-align:right}
+.chart-h .cmin strong{color:var(--text)} .chart-h .cmin.neg strong{color:var(--late)}
+@media (max-width:640px){.chart-h .sp{display:none}.chart-h .cmin{flex:0 0 100%;text-align:left}}
 .chart-h b{color:var(--text)}
 .ftools{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:16px 0 6px}
 .ftools .sp{flex:1}
@@ -517,6 +519,26 @@ textarea.inp{height:auto;min-height:74px;padding:11px 12px;resize:vertical}
 .mprev{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:.84rem;font-weight:600;background:var(--accent-soft);color:var(--accent);padding:10px 12px;border-radius:12px;margin-top:12px;font-variant-numeric:tabular-nums}
 .money-in{font-variant-numeric:tabular-nums;text-align:right;font-weight:700}
 
+/* resumen compacto de finanzas */
+.fsum{display:flex;flex-wrap:wrap;gap:8px}
+.fs{flex:1 1 130px;min-width:0;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:8px 12px;box-shadow:var(--shadow-sm)}
+.fs small{display:block;font-size:.64rem;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fs b{display:block;font-size:1rem;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
+.fs.pos b{color:var(--ok)} .fs.neg b{color:var(--late)} .fs.warn b{color:var(--warn)}
+.fs.hero{flex:1.4 1 180px;background:linear-gradient(140deg,#4f46e5,#7c5cf6 55%,#c05cf0);border:0;color:#fff;box-shadow:0 10px 24px -12px #6d5efc}
+.fs.hero small{color:rgba(255,255,255,.85)} .fs.hero b{font-size:1.3rem;color:#fff}
+.fs.hero.neg{background:linear-gradient(140deg,#be123c,#e5484d 60%,#f97316)}
+.mvhead em{font-style:normal;font-weight:600;text-transform:none;letter-spacing:0;color:var(--faint)}
+/* panel derecho colapsable */
+body.collapsed .aside,body.collapsed .split{display:none!important}
+@media (min-width:900px){
+  body.collapsed .shell{grid-template-columns:minmax(0,1fr)}
+  body.collapsed .nav.mob{display:flex!important}
+  body.collapsed .toasts{left:50%;bottom:96px}
+  body.collapsed .shell{padding-bottom:110px}
+}
+#btnSide.on{color:var(--accent);background:var(--accent-soft)}
+
 /* ---------- configuración ---------- */
 .setup{max-width:520px;margin:20px auto 0;padding:0 16px 40px}
 .hero{text-align:center;padding:16px 8px 8px}
@@ -566,6 +588,7 @@ details.help summary::-webkit-details-marker{display:none}
   <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9.5" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></symbol>
   <symbol id="i-swipe" viewBox="0 0 24 24"><path d="M4 12h16M8 8l-4 4 4 4M16 8l4 4-4 4"/></symbol>
   <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5M12 8h.01"/></symbol>
+  <symbol id="i-side" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M15 4v16"/><path d="M18 8h0M18 11h0" stroke-width="2.6"/></symbol>
   <symbol id="i-money" viewBox="0 0 24 24"><rect x="2.5" y="6" width="19" height="12" rx="2.5"/><circle cx="12" cy="12" r="2.6"/><path d="M6 9.5v5M18 9.5v5"/></symbol>
   <symbol id="i-flask" viewBox="0 0 24 24"><path d="M9 3h6M10 3v6l-5.5 9.5A2 2 0 0 0 6.2 21h11.6a2 2 0 0 0 1.7-2.5L14 9V3"/><path d="M7.5 15h9"/></symbol>
   <symbol id="i-scale" viewBox="0 0 24 24"><path d="M12 3v18M5 7h14M5 7l-3 7a3.5 3.5 0 0 0 6 0zM19 7l-3 7a3.5 3.5 0 0 0 6 0zM8 21h8"/></symbol>
@@ -576,6 +599,7 @@ details.help summary::-webkit-details-marker{display:none}
   <div class="top-in">
     <div class="brand"><span class="logo"><svg class="i"><use href="#i-check"/></svg></span>Agenda</div>
     <div class="sync hidden" id="sync" title="Estado de guardado"><i></i><span id="syncTxt">Guardado</span></div>
+    <button class="ibtn hidden" id="btnSide" title="Mostrar u ocultar el panel (reloj, calendario y menú)"><svg class="i"><use href="#i-side"/></svg></button>
     <button class="ibtn" id="btnTheme" title="Tema"><svg class="i"><use href="#i-auto"/></svg></button>
     <button class="ibtn hidden" id="btnReload" title="Actualizar"><svg class="i"><use href="#i-refresh"/></svg></button>
     <button class="ibtn" id="btnCfg" title="Configuración"><svg class="i"><use href="#i-gear"/></svg></button>
@@ -993,6 +1017,17 @@ function applyTheme(){
 }
 $('#btnTheme').onclick = () => { theme = THEMES[(THEMES.indexOf(theme)+1) % 3]; store.set('agTheme', theme); applyTheme(); toast('Tema ' + THEME_N[theme]); };
 applyTheme();
+
+/* ---------- panel derecho colapsable ---------- */
+let collapsed = !!store.get('agCollapsed');
+function applyCollapsed(){
+  document.body.classList.toggle('collapsed', collapsed);
+  $('#btnSide').classList.toggle('on', !collapsed);
+  $('#btnSide').title = collapsed ? 'Mostrar el panel (reloj, calendario y menú)' : 'Ocultar el panel para tener más espacio';
+  updateLH?.();
+}
+$('#btnSide').onclick = () => { collapsed = !collapsed; store.set('agCollapsed', collapsed); applyCollapsed(); if (view === 'agenda' && mode !== 'lista') renderView(); };
+applyCollapsed();
 
 /* ---------- ancho del panel derecho ---------- */
 let side = +store.get('agSide') || 320;
@@ -1509,7 +1544,7 @@ function finCompute(ym){
   return {first, last, nDays, start, end:daily[daily.length-1].bal, rows, daily, minD, tot};
 }
 function chartSVG(c){
-  const W = 860, H = 230, l = 66, r = 14, t = 18, bt = 26, iw = W - l - r, ih = H - t - bt;
+  const W = 860, H = 150, l = 66, r = 14, t = 16, bt = 22, iw = W - l - r, ih = H - t - bt;
   const vals = [c.start, ...c.daily.map(x => x.bal)];
   let lo = Math.min(0, ...vals), hi = Math.max(0, ...vals); if (hi === lo) hi = lo + 1;
   const padv = (hi - lo) * 0.08; hi += padv; if (lo < 0) lo -= padv;
@@ -1536,18 +1571,20 @@ function chartSVG(c){
 }
 function finHTML(){
   const c = finCompute(finMonth), real = sim ? (() => { const s0 = sim; sim = null; const r = finCompute(finMonth); sim = s0; return r; })() : null;
-  const t = todayStr(), isCur = finMonth === t.slice(0,7);
+  const t = todayStr(), isCur = finMonth === t.slice(0,7), hoy = balanceAt(t);
+  const mes = esc(L(c.first,{month:'long'}));
   let h = `<div class="fin ${sim ? 'sim' : ''}">`;
   if (sim) h += `<div class="simbar">${ic('flask')}<span>Modo simulación · <b>${sim.size}</b> cambio${sim.size === 1 ? '' : 's'} sin guardar · cierre del mes <b>${fmtM(c.end)}</b> (con el plan guardado: ${fmtM(real.end)})</span><span class="sp"></span>
     <button class="btn sec" data-f="simdrop">Salir sin guardar</button><button class="btn pri" data-f="simsave" ${sim.size ? '' : 'disabled'}>Guardar plan</button></div>`;
-  h += `<div class="fcards">
-    <div class="fc hero ${c.end < 0 ? 'neg' : ''}"><small>Saldo al cierre de ${esc(L(c.first,{month:'long'}))}</small><b>${fmtM(c.end)}</b><span>Arranca con ${fmtM(c.start)}${isCur ? ` · hoy: ${fmtM(balanceAt(t))}` : ''}</span></div>
-    <div class="fc pos"><small>Ingresos</small><b>+${fmtM(c.tot.ing)}</b></div>
-    <div class="fc"><small>Vencimientos</small><b>${fmtM(c.tot.aPagar)}</b></div>
-    <div class="fc"><small>Pienso pagar</small><b>${fmtM(c.tot.pago)}</b></div>
-    <div class="fc ${c.tot.deuda > 0 ? 'warn' : ''}"><small>Deuda que queda</small><b>${fmtM(c.tot.deuda)}</b></div>
+  const main = isCur ? {l:'Saldo actual', v:hoy} : {l:`Cierre de ${mes}`, v:c.end};
+  h += `<div class="fsum">
+    <div class="fs hero ${main.v < 0 ? 'neg' : ''}"><small>${main.l}</small><b>${fmtM(main.v)}</b></div>
+    ${isCur ? `<div class="fs ${c.end < 0 ? 'neg' : ''}"><small>Cierre de ${mes}</small><b>${fmtM(c.end)}</b></div>` : `<div class="fs"><small>Arranca con</small><b>${fmtM(c.start)}</b></div>`}
+    <div class="fs pos"><small>Ingresos</small><b>+${fmtM(c.tot.ing)}</b></div>
+    <div class="fs"><small>Vencimientos</small><b>${fmtM(c.tot.aPagar)}</b></div>
+    <div class="fs"><small>Pienso pagar</small><b>${fmtM(c.tot.pago)}</b></div>
+    <div class="fs ${c.tot.deuda > 0 ? 'warn' : ''}"><small>Deuda que queda</small><b>${fmtM(c.tot.deuda)}</b></div>
   </div>
-  <div class="panel chart"><div class="chart-h">${ic('money')}<span>Saldo día a día · <b>${esc(monthTitle(c.first))}</b></span><span class="sp"></span>${c.minD ? `<span class="mn ${c.minD.bal < 0 ? 'neg' : ''}">Día más justo: ${esc(cap(L(c.minD.ds,{weekday:'long', day:'numeric'})))} · <b>${fmtM(c.minD.bal)}</b></span>` : ''}</div>${chartSVG(c)}</div>
   <div class="ftools">
     <div class="seg" id="ff">${[['all','Todos'],['pago','Pagos'],['ingreso','Ingresos'],['pend','Sin pagar']].map(([k,n]) => `<button data-ff="${k}" class="${finFilter === k ? 'on' : ''}">${n}</button>`).join('')}</div>
     <span class="sp"></span>
@@ -1555,20 +1592,23 @@ function finHTML(){
     <button class="btn sec" data-f="adj">${ic('scale')}Ajustar saldo</button>
     <button class="btn pri" data-f="new">${ic('plus')}Movimiento</button>
   </div>`;
+  const chart = `<div class="panel chart"><div class="chart-h">${ic('money')}<span>Saldo día a día · <b>${esc(monthTitle(c.first))}</b></span><span class="sp"></span>${c.minD ? `<span class="cmin ${c.minD.bal < 0 ? 'neg' : ''}">Día más justo: ${esc(cap(L(c.minD.ds,{weekday:'long', day:'numeric'})))} · <strong>${fmtM(c.minD.bal)}</strong></span>` : ''}</div>${chartSVG(c)}</div>`;
   let rows = c.rows;
   if (finFilter === 'pago') rows = rows.filter(r => movKind(r.m) !== 'ingreso');
   else if (finFilter === 'ingreso') rows = rows.filter(r => movKind(r.m) !== 'pago');
   else if (finFilter === 'pend') rows = rows.filter(r => !r.m.hecho);
-  if (!rows.length) return h + emptyHTML(c.rows.length ? 'Nada con ese filtro' : 'Sin movimientos este mes', c.rows.length ? 'Probá con otro filtro.' : 'Cargá vencimientos e ingresos para ver cómo queda el saldo.', false) + '</div>';
-  h += `<div class="mvhead"><span></span><span>Concepto</span><span>A pagar</span><span>Pienso pagar</span><span>Deuda</span><span>Ingreso</span><span>Saldo</span></div>`;
+  if (!rows.length) return h + emptyHTML(c.rows.length ? 'Nada con ese filtro' : 'Sin movimientos este mes', c.rows.length ? 'Probá con otro filtro.' : 'Cargá vencimientos e ingresos para ver cómo queda el saldo.', false) + chart + '</div>';
+  /* del más nuevo al más antiguo */
+  rows = rows.slice().reverse();
+  h += `<div class="mvhead"><span></span><span>Concepto <em>· más nuevos primero</em></span><span>A pagar</span><span>Pienso pagar</span><span>Deuda</span><span>Ingreso</span><span>Saldo</span></div>`;
   let curD = '';
-  rows.forEach((r, i) => {
+  rows.forEach(r => {
     const m = r.m;
     if (m.fecha !== curD){
       if (curD) h += '</div></div>';
       curD = m.fecha;
       const endBal = c.daily[+m.fecha.slice(8) - 1].bal;
-      h += `<div class="fday"><div class="fdh ${m.fecha === t ? 'today' : ''}"><span class="d">${+m.fecha.slice(8)}</span><span>${esc(cap(L(m.fecha,{weekday:'long'})))}${m.fecha === t ? ' · Hoy' : ''}</span><span class="sp"></span><span class="bal ${endBal < 0 ? 'neg' : ''}">Saldo del día <b>${fmtM(endBal)}</b></span></div><div class="mvs">`;
+      h += `<div class="fday"><div class="fdh ${m.fecha === t ? 'today' : ''}"><span class="d">${+m.fecha.slice(8)}</span><span>${esc(cap(L(m.fecha,{weekday:'long'})))}${m.fecha === t ? ' · Hoy' : m.fecha > t ? ' · ' + esc(relDay(m.fecha) || 'Próximo') : ''}</span><span class="sp"></span><span class="bal ${endBal < 0 ? 'neg' : ''}">Saldo al cierre del día <b>${fmtM(endBal)}</b></span></div><div class="mvs">`;
     }
     const k = movKind(m), p = piensoOf(m), dd = deudaOf(m), changed = sim && sim.has(m.id);
     const n = nOf(m);
@@ -1584,7 +1624,7 @@ function finHTML(){
       <div class="mv-n sl ${r.saldo < 0 ? 'neg' : ''}" title="Saldo después de este movimiento">${fmtM(r.saldo)}</div>
     </div>`;
   });
-  return h + '</div></div></div>';
+  return h + '</div></div>' + chart + '</div>';
 }
 /* interacción */
 document.addEventListener('click', e => {
@@ -2023,6 +2063,7 @@ function show(which){
   $('#app').classList.toggle('hidden', which !== 'app');
   $('#nav').classList.toggle('hidden', which !== 'app');
   $('#btnReload').classList.toggle('hidden', which !== 'app');
+  $('#btnSide').classList.toggle('hidden', which !== 'app');
   if (which !== 'app') $('#sync').classList.add('hidden');
 }
 function syncCfgMode(){ $('#cfgGh').classList.toggle('hidden', segVal('cfgMode') !== 'github'); }
