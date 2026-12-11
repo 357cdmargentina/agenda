@@ -527,6 +527,11 @@ details.help summary::-webkit-details-marker{display:none}
       </div>
       <button class="btn ghost-d hidden" style="width:100%;margin-top:8px" id="cfgLogout">Olvidar token en este dispositivo</button>
     </div>
+    <div class="panel hidden" id="impBox" style="margin-top:14px">
+      <label class="fl" style="margin-top:4px">Importar eventos</label>
+      <label class="btn sec" style="width:100%;cursor:pointer"><svg class="i"><use href="#i-up"/></svg>Elegir archivo .json<input type="file" id="impFile" accept=".json,application/json" hidden></label>
+      <div class="note"><svg class="i"><use href="#i-info"/></svg><span>Los eventos se suman a tu agenda sin borrar nada. Si importás el mismo archivo dos veces, no se duplican.</span></div>
+    </div>
   </div>
 </section>
 
@@ -745,13 +750,18 @@ const G = {
       ghSha = null; return [];
     }
     const j = await res.json(); ghSha = j.sha;
-    const txt = j.content ? b64dec(j.content) : '';
+    let txt = j.content ? b64dec(j.content) : '';
+    if (!txt && j.size > 0){
+      const r2 = await fetch(`https://api.github.com/repos/${cfg.repo}/git/blobs/${j.sha}`, {cache:'no-store', headers:{'Authorization':'Bearer ' + cfg.token, 'Accept':'application/vnd.github.raw'}});
+      if (!r2.ok) throw new Error('GitHub: no pude leer el archivo grande (' + r2.status + ').');
+      txt = await r2.text();
+    }
     let data; try{ data = txt.trim() ? JSON.parse(txt) : []; }catch{ throw new Error('El archivo ' + cfg.path + ' no es JSON válido.'); }
     const list = Array.isArray(data) ? data : (data.eventos || []);
     return list.map(clean).filter(e => e.fecha);
   },
   async write(list, msg){
-    const body = {message: msg, content: b64enc(JSON.stringify({version:1, eventos:list}, null, 1))};
+    const body = {message: msg, content: b64enc('{"version":1,"eventos":[\n' + list.map(e => JSON.stringify(e)).join(',\n') + '\n]}\n')};
     if (ghSha) body.sha = ghSha;
     const res = await this.req({method:'PUT', body:JSON.stringify(body)});
     ghSha = (await res.json()).content?.sha || null;
@@ -1561,6 +1571,7 @@ function showSetup(){
   $('#cfgToken').placeholder = cfg?.token ? '•••••• guardado (dejalo vacío para no cambiarlo)' : 'github_pat_…';
   $('#cfgLogout').classList.toggle('hidden', !cfg?.token);
   $('#cfgBack').classList.toggle('hidden', !B);
+  $('#impBox').classList.toggle('hidden', !B);
   syncCfgMode(); show('setup'); window.scrollTo({top:0});
 }
 $('#btnCfg').onclick = () => $('#setup').classList.contains('hidden') ? showSetup() : (B ? (show('app'), render()) : null);
@@ -1577,6 +1588,17 @@ $('#cfgSave').onclick = () => {
     cfg = {mode:m, repo, path, token};
   } else cfg = {mode:'demo'};
   ghSha = null; store.set('agCfg', cfg); start();
+};
+$('#impFile').onchange = async e => {
+  const f = e.target.files[0]; e.target.value = ''; if (!f || !B) return;
+  let data;
+  try{ data = JSON.parse(await f.text()); }catch{ toast('El archivo no es un JSON válido.', {err:true}); return; }
+  const raw = Array.isArray(data) ? data : (data.eventos || []);
+  const have = new Set(events.map(x => x.id));
+  const nuevos = raw.map(clean).filter(x => x.fecha && x.titulo && !have.has(x.id));
+  if (!nuevos.length){ toast(raw.length ? 'Todos esos eventos ya estaban en tu agenda.' : 'El archivo no tiene eventos.', {err:!raw.length}); if (raw.length){ show('app'); render(); } return; }
+  show('app'); render();
+  commit('add', nuevos, `Se importaron ${nuevos.length} eventos` + (raw.length - nuevos.length ? ` (${raw.length - nuevos.length} ya estaban)` : ''), () => commit('remove', nuevos));
 };
 $('#cfgLogout').onclick = () => {
   if (cfg){ delete cfg.token; store.set('agCfg', cfg); }
