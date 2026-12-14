@@ -58,7 +58,23 @@ svg.i{width:20px;height:20px;flex:none;stroke:currentColor;fill:none;stroke-widt
 /* ---------- barra superior ---------- */
 .top{position:sticky;top:0;z-index:40;padding:calc(env(safe-area-inset-top) + 10px) 20px 10px;background:var(--head);backdrop-filter:saturate(160%) blur(14px);-webkit-backdrop-filter:saturate(160%) blur(14px);border-bottom:1px solid var(--line)}
 .top-in{max-width:1680px;margin:0 auto;display:flex;align-items:center;gap:10px}
-.brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:1.15rem;letter-spacing:-.02em;flex:1}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:1.15rem;letter-spacing:-.02em;flex:none}
+.tclock{flex:1;min-width:0;display:flex;align-items:center;gap:12px;font-size:.85rem;color:var(--muted);padding-left:6px}
+.tc-t{font:700 1.05rem var(--mono);color:var(--text);letter-spacing:-.02em;white-space:nowrap}
+.tc-t i{font-style:normal;animation:blink 1s steps(1) infinite}
+.tc-s{font-size:.72rem;color:var(--faint);margin-left:2px}
+.tc-d{white-space:nowrap;font-weight:600}
+.tw{display:inline-flex;align-items:center;gap:6px;height:30px;padding:0 10px;border-radius:99px;border:1px solid var(--line);background:var(--surface);color:var(--muted);font-size:.82rem;min-width:0;max-width:100%;white-space:nowrap;overflow:hidden}
+.tw:hover{color:var(--text);border-color:var(--accent)}
+.tw b{color:var(--text);font-variant-numeric:tabular-nums}
+.tw .tw-c{overflow:hidden;text-overflow:ellipsis}
+.tw .tw-x{color:var(--faint);font-size:.76rem}
+@media (max-width:1100px){.tw .tw-x{display:none}}
+@media (max-width:760px){.tc-d{display:none}}
+@media (max-width:600px){.brand-t{display:none}.tc-s{display:none}.tw .tw-c{display:none}.tclock{gap:8px;padding-left:0}.top .ibtn{width:36px;height:36px}.top-in{gap:6px}#btnSide{display:none}}
+.cityb{display:flex;flex-direction:column;align-items:flex-start;width:100%;padding:10px 12px;border-radius:12px;text-align:left;transition:background .15s}
+.cityb:hover{background:var(--surface-2)}
+.cityb span{font-size:.8rem;color:var(--muted)}
 .logo{width:34px;height:34px;border-radius:11px;display:grid;place-items:center;color:#fff;background:linear-gradient(135deg,var(--accent),var(--accent-2));box-shadow:0 6px 16px -6px var(--accent)}
 .logo svg{width:18px;height:18px;stroke-width:3}
 .ibtn{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:var(--surface);color:var(--muted);box-shadow:var(--shadow-sm);border:1px solid var(--line);transition:transform .15s,color .15s}
@@ -163,6 +179,8 @@ svg.i{width:20px;height:20px;flex:none;stroke:currentColor;fill:none;stroke-widt
 .vctl{display:flex;gap:6px;align-items:center}
 .chip-btn{display:inline-flex;align-items:center;gap:6px;height:36px;padding:0 12px;border-radius:11px;background:var(--surface);border:1px solid var(--line);font-size:.84rem;font-weight:700;color:var(--muted)}
 .chip-btn:hover{color:var(--text)}
+.chip-btn.pendf.on{background:var(--accent);border-color:var(--accent);color:#fff;box-shadow:0 6px 14px -8px var(--accent)}
+@media (max-width:640px){.pendf{order:3}}
 .chip-btn svg{width:17px;height:17px}
 .seg{display:inline-flex;background:var(--surface-2);border-radius:12px;padding:3px;gap:2px;flex-wrap:wrap}
 .seg button{height:32px;padding:0 12px;border-radius:9px;font-size:.82rem;font-weight:600;color:var(--muted);transition:all .2s;display:inline-flex;align-items:center;gap:6px}
@@ -597,7 +615,12 @@ details.help summary::-webkit-details-marker{display:none}
 
 <div class="top">
   <div class="top-in">
-    <div class="brand"><span class="logo"><svg class="i"><use href="#i-check"/></svg></span>Agenda</div>
+    <div class="brand"><span class="logo"><svg class="i"><use href="#i-check"/></svg></span><span class="brand-t">Agenda</span></div>
+    <div class="tclock" aria-label="Hora y clima">
+      <span class="tc-t"><span id="clkHM"></span><span class="tc-s" id="clkS"></span></span>
+      <span class="tc-d" id="clkD"></span>
+      <button class="tw" id="wxBox" data-act="wxcity"></button>
+    </div>
     <div class="sync hidden" id="sync" title="Estado de guardado"><i></i><span id="syncTxt">Guardado</span></div>
     <button class="ibtn hidden" id="btnSide" title="Mostrar u ocultar el panel (reloj, calendario y menú)"><svg class="i"><use href="#i-side"/></svg></button>
     <button class="ibtn" id="btnTheme" title="Tema"><svg class="i"><use href="#i-auto"/></svg></button>
@@ -660,6 +683,7 @@ details.help summary::-webkit-details-marker{display:none}
           <button class="ibtn sm" data-act="prev" aria-label="Anterior"><svg class="i"><use href="#i-left"/></svg></button>
           <button class="ibtn sm" data-act="next" aria-label="Siguiente"><svg class="i"><use href="#i-right"/></svg></button>
         </div>
+        <button class="chip-btn pendf" id="pendF" data-act="pendf" title="Mostrar solo lo que falta hacer"><svg class="i"><use href="#i-list"/></svg>Solo pendientes</button>
         <div class="seg modes" id="modes" role="tablist" aria-label="Vista">
           <button data-mode="lista"><svg class="i"><use href="#i-rows"/></svg>Lista</button>
           <button data-mode="dia"><svg class="i"><use href="#i-day"/></svg>Día</button>
@@ -781,6 +805,20 @@ details.help summary::-webkit-details-marker{display:none}
       <button type="submit" class="btn pri">Reprogramar</button>
     </div>
   </form>
+</dialog>
+
+<!-- Hoja: ciudad del clima -->
+<dialog id="dlgCity">
+  <div class="sheet">
+    <div class="sheet-h"><div class="grab"></div><h3>Ciudad para el clima</h3><div class="sub" id="cityCur"></div>
+      <button type="button" class="sheet-x" data-close aria-label="Cerrar"><svg class="i"><use href="#i-x"/></svg></button></div>
+    <div class="sheet-b">
+      <div class="search" style="margin-top:6px"><svg class="i"><use href="#i-search"/></svg><input id="cityQ" type="search" placeholder="Buenos Aires, Rosario, Mar del Plata…" autocomplete="off"></div>
+      <div id="cityRes"></div>
+      <div style="height:8px"></div>
+    </div>
+    <div class="sheet-f"><button type="button" class="btn ghost-d" id="cityClear">Quitar clima</button><span class="sp"></span><button type="button" class="btn sec" data-close>Cerrar</button></div>
+  </div>
 </dialog>
 
 <!-- Hoja: movimiento de dinero -->
@@ -1113,52 +1151,80 @@ async function reload(quiet){
 }
 
 /* ===================== reloj y clima ===================== */
+let wxCity = store.get('agWxCity');        /* {name, admin, country, lat, lon} elegido a mano */
 let wx = store.get('agWx');
-if (wx && (!wx.at || Date.now() - wx.at > 3*3600e3)) wx = null;
+if (!wxCity || (wx && (!wx.at || Date.now() - wx.at > 3*3600e3 || wx.key !== wxCity.lat + ',' + wxCity.lon))) wx = null;
 const WMO = {0:['Despejado','☀️','🌙'],1:['Mayormente despejado','🌤️','🌙'],2:['Parcialmente nublado','⛅','☁️'],3:['Nublado','☁️'],45:['Niebla','🌫️'],48:['Niebla con escarcha','🌫️'],
   51:['Llovizna leve','🌦️'],53:['Llovizna','🌦️'],55:['Llovizna intensa','🌧️'],56:['Llovizna helada','🌧️'],57:['Llovizna helada','🌧️'],
   61:['Lluvia leve','🌦️'],63:['Lluvia','🌧️'],65:['Lluvia fuerte','🌧️'],66:['Lluvia helada','🌧️'],67:['Lluvia helada','🌧️'],
   71:['Nieve leve','🌨️'],73:['Nieve','🌨️'],75:['Nieve intensa','❄️'],77:['Granizo fino','🌨️'],80:['Chaparrones','🌦️'],81:['Chaparrones','🌧️'],82:['Chaparrones fuertes','⛈️'],
   85:['Nevadas','🌨️'],86:['Nevadas fuertes','❄️'],95:['Tormenta','⛈️'],96:['Tormenta con granizo','⛈️'],99:['Tormenta con granizo','⛈️']};
 function wxHTML(){
-  if (!wx) return `<div class="wx"><span class="wx-ic">🌡️</span><div class="sk"></div></div>`;
-  if (wx.temp == null) return `<div class="wx"><span class="wx-ic">📍</span><div class="wx-m"><b>Clima</b><span>${esc(wx.err || 'Sin datos')}</span></div><button class="wx-btn" data-act="wx">Usar ubicación</button></div>`;
+  if (!wxCity) return `<span class="tw-ic">📍</span><span class="tw-c">Elegí ciudad</span>`;
+  if (!wx) return `<span class="tw-ic">🌡️</span><span class="tw-c">${esc(wxCity.name)}</span>`;
+  if (wx.temp == null) return `<span class="tw-ic">⚠️</span><span class="tw-c">${esc(wxCity.name)}</span>`;
   const w = WMO[wx.code] || ['—','🌡️'], icon = (!wx.day && w[2]) ? w[2] : w[1];
-  return `<div class="wx" title="Actualizado ${new Date(wx.at).toLocaleTimeString('es-AR',{hour:'2-digit',minute:'2-digit'})}">
-    <span class="wx-ic">${icon}</span><span class="wx-t">${wx.temp}°</span>
-    <div class="wx-m"><b>${esc(w[0])}</b>${wx.city ? `<span>📍 ${esc(wx.city)}</span>` : ''}<span title="Sensación térmica ${wx.feels}° · Viento ${wx.wind} km/h">↑${wx.max}° ↓${wx.min}° · 💧${wx.hum}% · 💨${wx.wind}</span></div></div>`;
+  return `<span class="tw-ic">${icon}</span><b>${wx.temp}°</b><span class="tw-c">${esc(wxCity.name)}</span><span class="tw-x">↑${wx.max}° ↓${wx.min}°</span>`;
 }
-function paintWx(){ const el = $('#wxBox'); if (el) el.innerHTML = wxHTML(); }
+function wxTitle(){
+  if (!wxCity) return 'Elegí la ciudad para ver el clima';
+  if (!wx || wx.temp == null) return (wx?.err || 'Cargando clima…') + ' · tocá para cambiar la ciudad';
+  const w = WMO[wx.code] || ['—'];
+  return `${wxCity.name}${wxCity.admin ? ', ' + wxCity.admin : ''}: ${w[0]}, ${wx.temp}° (sensación ${wx.feels}°) · máx ${wx.max}° mín ${wx.min}° · humedad ${wx.hum}% · viento ${wx.wind} km/h · tocá para cambiar la ciudad`;
+}
+function paintWx(){ const el = $('#wxBox'); if (el){ el.innerHTML = wxHTML(); el.title = wxTitle(); } }
 let wxBusy = false;
 async function loadWeather(force){
+  if (!wxCity){ wx = null; paintWx(); return; }
   if (wxBusy) return; wxBusy = true;
   try{
-    if (!('geolocation' in navigator)) throw new Error('Este navegador no da la ubicación.');
-    const pos = await new Promise((res, rej) => navigator.geolocation.getCurrentPosition(res, rej, {timeout:15000, maximumAge: force ? 0 : 30*60e3}))
-      .catch(e => { throw new Error(e.code === 1 ? 'Permití la ubicación para ver el clima.' : 'No pude obtener tu ubicación.'); });
-    const la = pos.coords.latitude.toFixed(3), lo = pos.coords.longitude.toFixed(3);
-    const [w, g] = await Promise.all([
-      fetch(`https://api.open-meteo.com/v1/forecast?latitude=${la}&longitude=${lo}&current=temperature_2m,apparent_temperature,relative_humidity_2m,weather_code,wind_speed_10m,is_day&daily=temperature_2m_max,temperature_2m_min&timezone=auto&forecast_days=1`).then(r => { if (!r.ok) throw 0; return r.json(); }),
-      fetch(`https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${la}&longitude=${lo}&localityLanguage=es`).then(r => r.ok ? r.json() : null).catch(() => null)
-    ]).catch(() => { throw new Error('No pude cargar el clima.'); });
-    const c = w.current, d = w.daily;
+    const r = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${wxCity.lat}&longitude=${wxCity.lon}&current=temperature_2m,apparent_temperature,relative_humidity_2m,weather_code,wind_speed_10m,is_day&daily=temperature_2m_max,temperature_2m_min&timezone=auto&forecast_days=1`);
+    if (!r.ok) throw new Error('No pude cargar el clima.');
+    const w = await r.json(), c = w.current, d = w.daily;
     wx = { temp:Math.round(c.temperature_2m), feels:Math.round(c.apparent_temperature), hum:c.relative_humidity_2m, wind:Math.round(c.wind_speed_10m),
-           code:c.weather_code, day:c.is_day, max:Math.round(d.temperature_2m_max[0]), min:Math.round(d.temperature_2m_min[0]),
-           city: g ? (g.city || g.locality || g.principalSubdivision || '') : (wx?.city || ''), at:Date.now() };
+           code:c.weather_code, day:c.is_day, max:Math.round(d.temperature_2m_max[0]), min:Math.round(d.temperature_2m_min[0]), at:Date.now(), key:wxCity.lat + ',' + wxCity.lon };
     store.set('agWx', wx);
   }catch(e){
-    if (!wx || wx.temp == null) wx = {err: e.message || 'No pude cargar el clima.'};
-    else if (force) toast(e.message, {err:true});
+    if (!wx || wx.temp == null) wx = {err: 'No pude cargar el clima.'};
+    if (force) toast('No pude cargar el clima. Probá de nuevo en un rato.', {err:true});
   }
   wxBusy = false; paintWx();
 }
+/* elegir ciudad a mano */
+let citySeq = 0;
+function openCity(){
+  $('#cityQ').value = ''; $('#cityRes').innerHTML = `<div class="hint" style="margin:8px 0">Escribí el nombre de tu ciudad o barrio.</div>`;
+  $('#cityCur').textContent = wxCity ? `Ahora: ${wxCity.name}${wxCity.admin ? ', ' + wxCity.admin : ''}` : '';
+  $('#dlgCity').showModal(); setTimeout(() => $('#cityQ').focus(), 60);
+}
+let cityT;
+$('#cityQ').addEventListener('input', () => {
+  clearTimeout(cityT); const q = $('#cityQ').value.trim();
+  if (q.length < 2){ $('#cityRes').innerHTML = ''; return; }
+  cityT = setTimeout(async () => {
+    const my = ++citySeq;
+    $('#cityRes').innerHTML = `<div class="hint" style="margin:8px 0">Buscando…</div>`;
+    try{
+      const r = await fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(q)}&count=8&language=es&format=json`);
+      const j = await r.json(); if (my !== citySeq) return;
+      const res = j.results || [];
+      $('#cityRes').innerHTML = res.length ? res.map((c, i) => `<button type="button" class="cityb" data-ci="${i}"><b>${esc(c.name)}</b><span>${esc([c.admin1, c.country].filter(Boolean).join(', '))}</span></button>`).join('')
+        : `<div class="hint" style="margin:8px 0">No encontré esa ciudad. Probá con otro nombre.</div>`;
+      $('#cityRes').onclick = e => { const b = e.target.closest('[data-ci]'); if (!b) return; const c = res[+b.dataset.ci];
+        wxCity = {name:c.name, admin:c.admin1 || '', country:c.country || '', lat:+c.latitude.toFixed(3), lon:+c.longitude.toFixed(3)};
+        store.set('agWxCity', wxCity); wx = null; paintWx(); $('#dlgCity').close(); loadWeather(true); toast('Clima de ' + c.name); };
+    }catch{ if (my === citySeq) $('#cityRes').innerHTML = `<div class="hint" style="margin:8px 0">No pude buscar. Revisá la conexión.</div>`; }
+  }, 300);
+});
+$('#cityClear').onclick = () => { wxCity = null; wx = null; store.set('agWxCity', null); store.set('agWx', null); paintWx(); $('#dlgCity').close(); };
 function tick(){
   const n = new Date(), hm = $('#clkHM'), ss = $('#clkS');
   if (hm) hm.innerHTML = `${pad(n.getHours())}<i>:</i>${pad(n.getMinutes())}`;
   if (ss) ss.textContent = pad(n.getSeconds());
+  const dd = $('#clkD'); if (dd && dd.dataset.d !== todayStr()){ dd.dataset.d = todayStr(); dd.textContent = cap(L(todayStr(), {weekday:'short', day:'numeric', month:'short'}).replace(/\./g, '')); }
   if (todayStr() !== dayNow){ dayNow = todayStr(); if (B && loaded) render(); }
 }
-setInterval(tick, 1000);
+setInterval(tick, 1000); tick(); paintWx();
 setInterval(() => { if (B && document.visibilityState === 'visible') loadWeather(); }, 15*60e3);
 
 /* ===================== HTML de piezas ===================== */
@@ -1167,6 +1233,8 @@ const isDone = e => e.estado === 'Cumplido';
 let byDateCache = null;
 const byDate = () => { if (!byDateCache){ byDateCache = {}; events.forEach(e => (byDateCache[e.fecha] ??= []).push(e)); Object.values(byDateCache).forEach(l => l.sort(cmp)); } return byDateCache; };
 const dayEvents = s => byDate()[s] || [];
+let onlyPend = !!store.get('agOnlyPend');
+const viewDay = s => onlyPend ? dayEvents(s).filter(e => !isDone(e)) : dayEvents(s);
 const pillHTML = e => { const f = inferFreq(e); return `<span class="pill f-${f}">${FREQ_LABEL[f]}</span>`; };
 const nOf = e => (String(e.rep).match(/(\d+)\s*\/\s*(\d+)/) || [])[0]?.replace(/\s/g,'');
 
@@ -1209,9 +1277,7 @@ function renderSummary(){
   const week = events.filter(e => !isDone(e) && e.fecha > t && e.fecha <= wk).length;
   const n = new Date();
   $('#sum').innerHTML = `<div class="sum">
-    <div class="clk" aria-label="Hora"><span class="hm" id="clkHM">${pad(n.getHours())}<i>:</i>${pad(n.getMinutes())}</span><span class="ss" id="clkS">${pad(n.getSeconds())}</span></div>
-    <div class="clk-d">${esc(cap(longDate(t)))}</div>
-    <div id="wxBox">${wxHTML()}</div>
+    <div class="clk-d" style="margin:0 0 2px;font-weight:700;font-size:.95rem">${esc(cap(longDate(t)))}</div>
     <div class="prog"><div class="pl"><span>Hoy</span><b>${today.length ? `${done} de ${today.length} cumplidos` : 'Sin compromisos'}</b></div><div class="bar"><i style="width:${today.length ? Math.round(done/today.length*100) : 0}%"></i></div></div>
     <div class="stats">
       <button class="stat ${late?'alert':''}" data-go="pend"><b>${late}</b><span>Vencidos</span></button>
@@ -1242,6 +1308,7 @@ function renderHeader(){
   const isAg = view === 'agenda', t = todayStr();
   $$('#modes [data-mode]').forEach(b => b.classList.toggle('on', b.dataset.mode === mode));
   $('#modes').classList.toggle('hidden', !isAg);
+  $('#pendF').classList.toggle('hidden', !isAg); $('#pendF').classList.toggle('on', onlyPend);
   $('#vctl').classList.toggle('hidden', !isAg && view !== 'fin');
   $('#strip').classList.toggle('hidden', !isAg || !(mode === 'lista' || mode === 'dia'));
   let title = '', sub = '';
@@ -1320,7 +1387,7 @@ function updateLH(){
   document.documentElement.style.setProperty('--toph', th + 'px');
 }
 function dayHTML(s){
-  const t = todayStr(), l = dayEvents(s), d = parse(s);
+  const t = todayStr(), l = viewDay(s), d = parse(s);
   const pend = l.filter(e => !isDone(e)).length, past = s < t;
   let badge = '';
   if (l.length) badge = pend === 0 ? `<span class="dc ok">✓ Todo cumplido</span>` : `<span class="dc ${past?'late':''}">${pend} pendiente${pend===1?'':'s'}</span>`;
@@ -1328,7 +1395,7 @@ function dayHTML(s){
   const band = d.getDate() === 1 ? `<div class="mband">${esc(monthTitle(s))}</div>` : '';
   const wd = esc(cap(L(s,{weekday:'long'}))) + (rel && !rel.startsWith('Hace') && !rel.startsWith('En ') ? ' · ' + esc(rel) : (rel ? ' · ' + esc(rel) : ''));
   if (!l.length) return `${band}<section class="day free ${s===t?'today':''} ${past?'past':''}" data-d="${s}">
-    <header class="dh"><div class="dn">${d.getDate()}</div><div class="dw2"><b>${wd}</b></div><span class="none-in">Sin compromisos</span></header></section>`;
+    <header class="dh"><div class="dn">${d.getDate()}</div><div class="dw2"><b>${wd}</b></div><span class="none-in">${onlyPend ? 'Sin pendientes' : 'Sin compromisos'}</span></header></section>`;
   return `${band}<section class="day ${s===t?'today':''} ${past?'past':''}" data-d="${s}">
     <header class="dh"><div class="dn">${d.getDate()}</div><div class="dw2"><b>${wd}</b><span>${esc(L(s,{day:'numeric',month:'long',year:'numeric'}))}</span></div>${badge}</header>
     <div class="day-b">${listHTML(l)}</div></section>`;
@@ -1411,7 +1478,7 @@ function setActive(s){
 
 /* ===================== vistas DÍA / SEMANA / MES ===================== */
 function dayViewHTML(s){
-  const l = dayEvents(s), all = l.filter(e => !e.hora), timed = l.filter(e => e.hora);
+  const l = viewDay(s), all = l.filter(e => !e.hora), timed = l.filter(e => e.hora);
   const t = todayStr(), now = new Date();
   const hrs = timed.map(e => +e.hora.slice(0,2));
   const from = Math.min(7, ...hrs, s === t ? now.getHours() : 24), to = Math.max(22, ...hrs);
@@ -1432,7 +1499,7 @@ function weekViewHTML(s){
   const a = mondayOf(s), t = todayStr();
   let h = `<div class="week">`;
   for (let i = 0; i < 7; i++){
-    const d = addDays(a, i), l = dayEvents(d), wd = parse(d).getDay();
+    const d = addDays(a, i), l = viewDay(d), wd = parse(d).getDay();
     h += `<div class="wcol ${d===t?'today':''} ${wd===0||wd===6?'wknd':''}" data-wday="${d}">
       <div class="wh"><b>${parse(d).getDate()}</b><small>${esc(L(d,{weekday:'long'}))}</small></div>
       ${l.map(e => `<div class="ev ${isDone(e)?'done':''}" data-id="${esc(e.id)}" style="--c:${esc(e.color||COLORS[0])}">
@@ -1449,14 +1516,14 @@ function monthViewHTML(s){
   const cells = Math.ceil((start + new Date(y,m+1,0).getDate()) / 7) * 7;
   let h = `<div class="mgrid">${['Lun','Mar','Mié','Jue','Vie','Sáb','Dom'].map(d => `<div class="mw">${d}</div>`).join('')}`;
   for (let i = 0; i < cells; i++){
-    const d = fmt(new Date(y, m, 1 - start + i)), l = dayEvents(d), out = parse(d).getMonth() !== m;
+    const d = fmt(new Date(y, m, 1 - start + i)), l = viewDay(d), out = parse(d).getMonth() !== m;
     h += `<div class="mc ${out?'out':''} ${d===t?'today':''} ${d===selected?'sel':''}" data-mday="${d}"><span class="mn">${parse(d).getDate()}</span>
       ${l.slice(0,3).map(e => `<div class="mchip ${isDone(e)?'done':''}" data-chip="${esc(e.id)}" style="--c:${esc(e.color||COLORS[0])}">${e.hora ? `<em>${esc(e.hora)}</em>` : ''}<span>${esc(e.titulo)}</span></div>`).join('')}
       ${l.length > 3 ? `<div class="mmore">+${l.length-3} más</div>` : ''}${dotsHTML(l)}</div>`;
   }
   h += `</div>`;
   if (!isDesk()){
-    const l = dayEvents(selected);
+    const l = viewDay(selected);
     h += `<div class="sec-t">${esc(cap(longDate(selected)))}<span class="n">${l.length}</span></div>` + (l.length ? listHTML(l) : '<div class="none">Sin compromisos</div>');
   }
   return h;
@@ -1847,7 +1914,10 @@ document.addEventListener('click', e => {
   if (act === 'today'){ if (view === 'fin'){ finMonth = todayStr().slice(0,7); renderHeader(); renderView(); } else goToDay(todayStr()); return; }
   if (act === 'new'){ view === 'fin' ? openMov() : openNew(); return; }
   if (act === 'older'){ prependDays(); return; }
-  if (act === 'wx'){ wx = null; paintWx(); loadWeather(true); return; }
+  if (act === 'wxcity'){ openCity(); return; }
+  if (act === 'pendf'){ onlyPend = !onlyPend; store.set('agOnlyPend', onlyPend); renderHeader();
+    if (mode === 'lista' && $('#days')) refreshListDays(); else renderView();
+    toast(onlyPend ? 'Mostrando solo pendientes' : 'Mostrando todo'); return; }
   const ev = events.find(x => x.id === a.closest('.ev')?.dataset.id); if (!ev) return;
   if (act === 'toggle') toggle(ev, a);
   if (act === 'edit') openEdit(ev);
