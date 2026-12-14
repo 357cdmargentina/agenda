@@ -6,4 +6,4 @@ mejoras pendientes
 - poder filtrar en la agenda por los compromisos pendientes
 - agregar lo del mantenimiento del gol y que eso genere los compromisos con la antelacion necesaria
 - ver como agregar lo de fade
-
+- ver como se puede proteger, en tal caso dejar alguna claave harcodeada y que haya que ponerla luego de un tiempo de inactividad
