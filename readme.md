@@ -11,4 +11,4 @@ mejoras pendientes
 - colocar el buscador arriba
 - en los campos que manejan guita, poner el signo y completar con los separadores de miles
 - Poder al editar, editar series de eventos
-- 
+- mejora en el reloj, como que titila muy rapido
