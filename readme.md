@@ -10,3 +10,5 @@ mejoras pendientes
 - mejora en la fecha, sale al reves mm dd año y agregar dia en ese cambo
 - colocar el buscador arriba
 - en los campos que manejan guita, poner el signo y completar con los separadores de miles
+- Poder al editar, editar series de eventos
+- 
