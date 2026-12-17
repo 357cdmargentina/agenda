@@ -9,3 +9,4 @@ mejoras pendientes
 - poder poner conceptos fijos, como por ejemplo los prestamos, las refinanciaciones, etc para poder determinar los proximos meses como venimos.
 - mejora en la fecha, sale al reves mm dd año y agregar dia en ese cambo
 - colocar el buscador arriba
+- en los campos que manejan guita, poner el signo y completar con los separadores de miles
