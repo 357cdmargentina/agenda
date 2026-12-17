@@ -8,4 +8,4 @@ mejoras pendientes
 - que los conceptos en finanzas sean un catalogo, entonces por ejemplo si a mi me quedo deuda en visa santander, la proxima vez que venga visa santander el saldo que me venga ya va a incluir la deuda anterior con lo cual se renueva o se cancela dicha deuda con el nuevo resumen
 - poder poner conceptos fijos, como por ejemplo los prestamos, las refinanciaciones, etc para poder determinar los proximos meses como venimos.
 - mejora en la fecha, sale al reves mm dd año y agregar dia en ese cambo
-- 
+- colocar el buscador arriba
