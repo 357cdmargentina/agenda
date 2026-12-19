@@ -21,3 +21,5 @@ mejoras pendientes
 9- Poder al editar, editar series de eventos
 
 10- mejora en el reloj, como que titila muy rapido
+
+11 - Agenda feriados en agenda automáticos
