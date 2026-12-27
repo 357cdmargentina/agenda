@@ -23,5 +23,5 @@ mejoras pendientes
 10- mejora en el reloj, como que titila muy rapido
 
 11 - Agenda feriados en agenda automáticos
-12 - poder ingresar con una clave y que se pueda recuperar
-13 - poder mejorar el reloj que te proponga diseños
+12 - poder mejorar el reloj que te proponga diseños
+13 - tema pagos que son recurrentes y no son cuotas , ni tienen fecha de vencimiento
